@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GameSource {
+  UPLOAD
+  CHESSCOM
+  LICHESS
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  FAILED
+  COMPLETED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  games     Game[]
+  jobs      Job[]
+  reports   Report[]
+  accounts  Account[]
+  sessions  Session[]
+}
+
+model Game {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id])
+  source    GameSource
+  rawPgn    String
+  createdAt DateTime  @default(now())
+  job       Job?
+  report    Report?
+}
+
+model Job {
+  id        String    @id @default(cuid())
+  gameId    String
+  game      Game      @relation(fields: [gameId], references: [id])
+  reportId  String?
+  report    Report?   @relation(fields: [reportId], references: [id])
+  shareSlug String?   @unique
+  status    JobStatus
+  progress  Int       @default(0)
+  error     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  gameId      String   @unique
+  game        Game     @relation(fields: [gameId], references: [id])
+  shareSlug   String   @unique
+  summaryJson Json
+  evalSeries  Json
+  opening     String?
+  createdAt   DateTime @default(now())
+  jobs        Job[]
+  owner       User?    @relation(fields: [ownerId], references: [id])
+  ownerId     String?
+}
+
+model Account {
+  id                       String  @id @default(cuid())
+  userId                   String
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String?
+  access_token             String?
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String?
+  session_state            String?
+  oauth_token_secret       String?
+  oauth_token              String?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

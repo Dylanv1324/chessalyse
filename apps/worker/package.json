@@ -1,0 +1,35 @@
+{
+  "name": "@wintrbetter/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm --dts false --out-dir dist",
+    "start": "node dist/index.js",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.13.0",
+    "@react-pdf/renderer": "^3.3.3",
+    "@wintrbetter/engine": "workspace:*",
+    "@wintrbetter/shared": "workspace:*",
+    "bullmq": "^4.13.2",
+    "ioredis": "^5.4.1",
+    "minio": "^8.6.0",
+    "nanoid": "^5.0.6",
+    "pino": "^9.0.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "prisma": "^5.13.0",
+    "tslib": "^2.6.2",
+    "tsup": "^8.0.2",
+    "tsx": "^4.7.2",
+    "typescript": "^5.4.5",
+    "vitest": "^1.4.0"
+  }
+}
